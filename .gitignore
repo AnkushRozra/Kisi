@@ -1,6 +1,8 @@
 /local.log
-kisi/test.py
 env
 .venv
 .idea
 __pycache__
+build
+dist
+*.egg-info

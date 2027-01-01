@@ -1,10 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "Kisi"
+version = "2.0"
 authors = [
   { name="Ankush Kumar", email="ankush1611996@gmail.com" },
 ]
-description = "A python package for Kisi API"
-keywords = ["Kisi", "KISI door","KISI","Kisi lock",  "getkisi", "Kisi modern access control", "Kisi python library"]
+description = "A Python library for the Kisi access control API: locks, users, groups, cards, schedules and more"
+keywords = ["Kisi", "KISI door", "KISI", "Kisi lock", "getkisi", "Kisi modern access control", "Kisi python library"]
 readme = "README.md"
 requires-python = ">=3.8"
 classifiers = [
@@ -12,20 +17,12 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
-
-dependencies = [
-    "requests"
-]
-
-version = "1.4"
-
-[tool.setuptools_scm]
+dependencies = ["requests>=2.25"]
 
 [project.urls]
 "Homepage" = "https://github.com/AnkushRozra/Kisi"
 "Bug Tracker" = "https://github.com/AnkushRozra/Kisi/issues"
+"Changelog" = "https://github.com/AnkushRozra/Kisi/blob/main/CHANGELOG.md"
 
-
-[build-system]
-requires = ["setuptools","setuptools_scm[toml]>=6.2"]
-build-backend = "setuptools.build_meta"
+[tool.setuptools]
+packages = ["kisi"]

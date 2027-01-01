@@ -1,328 +1,199 @@
 # Kisi
 
-KISI: The go-to access control app.
+A Python library for the [Kisi](https://www.getkisi.com) access control API. Manage doors, people, groups, cards, schedules and more from your own code.
 
-This Python library provides convenient access to the Kisi API, allowing you to manage groups, calendars, and cameras programmatically.
-Kisi is an easy to use cloud based software to manage access to your doors. For physical access use your smartphone's mobile App or secure badges to unlock and open door.
-
-
-[Kisi Shop](https://www.getkisi.com/pricing)<br>
-[About Kisi](https://www.getkisi.com/about)
-
-Request Feature/Suggestion: https://forms.gle/efGD5DuTpWsX96GG7
+It is an unofficial library, not made by Kisi.
 
 [![Downloads](https://static.pepy.tech/badge/kisi)](https://pepy.tech/project/kisi)
-## Installation
+
+Request a feature or suggestion: https://forms.gle/efGD5DuTpWsX96GG7
+
+## Install
+
 ```console
 pip install kisi
 ```
-Kisi supports Python 3+.
 
-## Usage
-#### Default
+Needs Python 3.8 or later.
+
+## Log in
+
+Make an API key in your [Kisi account](https://web.kisi.io/user/api), then:
+
 ```python
 import kisi
+
+ks = kisi.Connect("your_kisi_api_key")
 ```
 
-#### Authentication
-
-Before making requests, you need to authenticate using your Kisi API key. Initialize the `Connect` class with your API key:
+`Connect` checks the key straight away and raises `kisi.AuthenticationError` if Kisi does not accept it. It has two options:
 
 ```python
-from kisi import Connect
-
-api_key = 'your_kisi_api_key'
-ks = Connect(api_key)
-```
-OR
-```python
-import kisi 
-
-api_key = 'your_kisi_api_key'
-ks = kisi.Connect(api_key)
-```
-Generate Key from [Kisi API](https://web.kisi.io/user/api)
-
-### Users
-#### Fetch Users
-```python
-# Fetch users with optional parameters
-users = ks.fetch_users(confirmed=True, group_id=1, limit=20, offset=0)
-print(users)
+ks = kisi.Connect("your_kisi_api_key", timeout=10, raise_errors=True)
 ```
 
-#### Create User
-```python
-# Create a new user
-new_user = ks.create_user(name='John Doe', email='john@example.com', password='securepassword')
-print(new_user)
-```
-#### Fetch User
-```python
-# Fetch a specific user by user_id
-user = ks.fetch_user(user_id=123)
-print(user)
-```
-#### Update User
-```python
-# Update user details
-updated_user = ks.update_user(user_id=123, name='John Doe Jr.')
-print(updated_user)
-```
-#### Delete User
-```python
-# Delete a user by user_id
-ks.delete_user(user_id=123)
-```
+- `timeout`: how many seconds to wait for Kisi. 10 if you leave it out.
+- `raise_errors`: see [Errors](#errors). Recommended for new code.
 
-#### Fetch Current User
-```python
-# Fetch details of the current authenticated user
-current_user = ks.fetch_current_user()
-print(current_user)
-```
+## Examples
 
-#### Update Current User
-```python
-# Update details of the current authenticated user
-updated_current_user = ks.update_current_user(name='Jane Doe')
-print(updated_current_user)
-```
+Each part of Kisi has its own name on `ks`, such as `ks.user` or `ks.lock`.
 
-#### Delete Current User
-```python
-# Delete the current authenticated user
-ks.delete_current_user()
-```
-
-#### Register User
-```python
-# Register a new user
-register_user = ks.register_user(name='Jane Doe', email='jane@example.com', password='securepassword', terms_and_conditions=True)
-print(register_user)
-```
-### Groups
-
-#### Fetch Groups
-```python
-# Fetch groups with optional parameters
-groups = ks.fetch_groups(limit=10, offset=0)
-print(groups)
-```
-
-#### Create Group
-```python
-# Create a new group
-new_group = ks.create_group(name='Engineering Team')
-print(new_group)
-```
-
-#### Fetch Group
-```python
-# Fetch a specific group by group_id
-group = ks.fetch_group(group_id=1)
-print(group)
-```
-
-#### Update Group
-```python
-# Update group details
-updated_group = ks.update_group(group_id=1, name='DevOps Team')
-print(updated_group)
-```
-
-#### Delete Group
-```python
-# Delete a group by group_id
-ks.delete_group(group_id=1)
-```
-
-
-### Cards
-
-Fetch Cards
-```python
-# Fetch cards with optional parameters
-cards = ks.fetch_cards(limit=10, offset=0)
-print(cards)
-```
-#### Create Card
-```python
-# Create a new card
-new_card = ks.create_card(token='token_value', card_type='rfid')
-print(new_card)
-```
-#### Fetch Card
-```python
-# Fetch a specific card by card_id
-card = ks.fetch_card(cardIdentifier='card_id_value')
-print(card)
-```
-#### Update Card
-```python
-# Update card details
-updated_card = ks.update_card(card_id='card_id_value', two_factor_pin='1234')
-print(updated_card)
-```
-#### Delete Card
-```python
-# Delete a card by card_id
-ks.delete_card(card_id='card_id_value')
-```
-### Locks
-
-#### Fetch Locks
-```python
-# Fetch locks with optional parameters
-locks = ks.fetch_locks(limit=10, offset=0)
-print(locks)
-```
-#### Create Lock
-```python
-# Create a new lock
-new_lock = ks.create_lock(name='Main Entrance', place_id=1)
-print(new_lock)
-```
-#### Fetch Lock
-```python
-# Fetch a specific lock by lock_id
-lock = ks.fetch_lock(lock_id=1)
-print(lock)
-```
-#### Update Lock
-```python
-# Update lock details
-updated_lock = ks.update_lock(lock_id=1, name='Back Door')
-print(updated_lock)
-```
-#### Delete Lock
-```python
-# Delete a lock by lock_id
-ks.delete_lock(lock_id=1)
-```
-### Cameras
-
-#### Fetch Cameras
-```python
-# Fetch cameras with optional parameters
-cameras = ks.fetch_cameras(limit=10, place_id=1)
-print(cameras)
-```
-#### Create Camera
-```python
-# Create a new camera
-new_camera = ks.create_camera(lock_id=1, remote_id='camera_001', name='Main Lobby Camera')
-print(new_camera)
-```
-#### Fetch Camera
-```python
-# Fetch a specific camera by camera_id
-camera = ks.fetch_camera(camera_id=1)
-print(camera)
-```
-#### Update Camera
-```python
-# Update camera details
-updated_camera = ks.update_camera(camera_id=1, name='Main Lobby Camera New')
-print(updated_camera)
-```
-#### Delete Camera
-```python
-# Delete a camera by camera_id
-ks.delete_camera(camera_id=1)
-```
-### Calendars
-
-#### Fetch Summary
-```python
-# Fetch calendar summary with required parameters
-summary = ks.fetch_summary(around='2024-06-17', consequence='consequence_value')
-print(summary)### Groups
-```
-
-#### Fetching Groups
-```python
-groups = ks.group.fetch_groups()
-print(groups)
-```
-
-#### Creating a Group
+Doors:
 
 ```python
-new_group = ks.group.create_group(name='Engineering Team', description='Access to engineering floors')
-print(new_group)
+for lock in ks.lock.fetch_locks(place_id=1):
+    print(lock["id"], lock["name"])
+
+ks.lock.unlock_lock(lock_id=12)
+ks.lock.lock_down_lock(lock_id=12)
+ks.lock.cancel_lockdown(lock_id=12)
 ```
 
-#### Fetching a Group
+If a lock only opens nearby, send your location: `ks.lock.unlock_lock(12, latitude=52.5, longitude=13.4)`.
+
+People:
 
 ```python
-group_info = ks.group.fetch_group(group_id=123)
-print(group_info)
+user = ks.user.create_user(name="Jane Doe", email="jane@example.com")
+ks.user.update_user(user["id"], name="Jane Smith")
+ks.user.delete_user(user["id"])
 ```
 
-#### Updating a Group
+Groups, and who can open what:
 
 ```python
-update_result = ks.group.update_group(group_id=123, name='New Name', description='New Description')
-print(update_result)
+for role in ks.role.fetch_roles():
+    print(role["id"])  # the roles you can give people
+
+group = ks.group.create_group(name="Engineering", place_id=1)
+ks.group_lock.create_group_lock(group_id=group["id"], lock_id=12)
+ks.role_assignment.create_role_assignment(
+    applies_to_type="Group",
+    applies_to_id=group["id"],
+    assignee_type="User",
+    assignee_id=34,
+    role_id="one_of_the_role_ids",
+)
 ```
 
-#### Deleting a Group
+Cards:
 
 ```python
-delete_result = ks.group.delete_group(group_id=123)
-print(delete_result)
+cards = ks.card.fetch_cards(status="unassigned")
+ks.card_assignment.create_card_assignment(assignee_type="User", assignee_id=34, card_id=cards[0]["id"])
 ```
 
-### Calendars
-
-#### Fetching Calendar Summary
+Cameras:
 
 ```python
-summary = ks.calendar.fetch_summary(around='2024-06-14', consequence='upcoming')
-print(summary)
+camera = ks.camera.create_camera(remote_id="camera_001", place_id=1, name="Lobby")
+ks.camera.update_camera(camera["id"], name="Main lobby")
 ```
 
-### Cameras
-
-#### Fetching Cameras
+Long lists. Kisi sends lists in pages. `fetch_all` goes through all of them:
 
 ```python
-cameras = ks.camera.fetch_cameras()
-print(cameras)
+for user in ks.fetch_all(ks.user.fetch_users, group_id=5):
+    print(user["email"])
 ```
 
-#### Creating a Camera
+It works with every function that accepts `limit` and `offset`.
+
+## What the functions return
+
+- Kisi's own answer, as a dict or list.
+- `True` if the request worked and Kisi had nothing to send back. Updates and deletes do this.
+- `None` if the request failed and `raise_errors` is off.
+
+Functions with extra fields pass them to Kisi as they are. The accepted names are in each function's help, for example `help(ks.lock.create_lock)`.
+
+## Errors
+
+With `raise_errors=True`, a failed request raises `KisiError`:
 
 ```python
-new_camera = ks.camera.create_camera(lock_id=456, remote_id='abc123', name='Office Camera')
-print(new_camera)
+try:
+    ks.lock.unlock_lock(12)
+except kisi.KisiError as error:
+    print(error.status_code, error.code, error)
 ```
 
-#### Fetching a Camera
+- `status_code` is the HTTP status, or `None` if there was no answer.
+- `code` is Kisi's own code. Their [API reference](https://api.kisi.io/docs/) lists them.
+- `AuthenticationError` is a `KisiError` for an API key that Kisi does not accept.
 
-```python
-camera_info = ks.camera.fetch_camera(camera_id=789)
-print(camera_info)
-```
+Without it, a failed request writes the reason to the `kisi` logger and returns `None`. This is how earlier versions worked, so it is still the default.
 
-#### Updating a Camera
+An empty or impossible ID raises `ValueError`, and nothing is sent.
 
-```python
-update_status = ks.camera.update_camera(camera_id=789, name='Updated Camera')
-print(update_status)
-```
+Kisi allows 5 requests per second for each user, and answers with status 429 above that.
 
-#### Deleting a Camera
+## Everything it covers
 
-```python
-delete_status = ks.camera.delete_camera(camera_id=789)
-print(delete_status)
-```
+| Part | Functions |
+| --- | --- |
+| `ks.user` | `fetch_users`, `create_user`, `fetch_user`, `update_user`, `delete_user`, `fetch_current_user`, `update_current_user`, `delete_current_user`, `register_user` |
+| `ks.group` | `fetch_groups`, `create_group`, `fetch_group`, `update_group`, `delete_group` |
+| `ks.card` | `fetch_cards`, `create_card`, `fetch_card`, `update_card`, `delete_card` |
+| `ks.calendar` | `fetch_summary` |
+| `ks.camera` | `fetch_cameras`, `create_camera`, `fetch_camera`, `update_camera`, `delete_camera`, `fetch_video_link` |
+| `ks.lock` | `fetch_locks`, `create_lock`, `fetch_lock`, `update_lock`, `delete_lock`, `unlock_lock`, `lock_down_lock`, `cancel_lockdown`, `first_to_arrive`, `last_to_leave` |
+| `ks.place` | `fetch_places`, `create_place`, `fetch_place`, `update_place`, `delete_place`, `lock_down_place`, `cancel_place_lockdown` |
+| `ks.floor` | `fetch_floors`, `create_floor`, `fetch_floor`, `update_floor` |
+| `ks.elevator` | `fetch_elevators`, `create_elevator`, `fetch_elevator`, `update_elevator`, `delete_elevator` |
+| `ks.elevator_stop` | `fetch_elevator_stops`, `create_elevator_stop`, `fetch_elevator_stop`, `update_elevator_stop`, `delete_elevator_stop`, `lock_down_elevator_stop`, `cancel_elevator_stop_lockdown` |
+| `ks.camera_lock` | `fetch_camera_locks`, `create_camera_lock`, `delete_camera_lock` |
+| `ks.card_assignment` | `fetch_card_assignments`, `create_card_assignment`, `fetch_card_assignment`, `update_card_assignment`, `delete_card_assignment`, `activate_card_assignment`, `deactivate_card_assignment`, `activate_card_assignment_with_token` |
+| `ks.controller` | `fetch_controllers`, `fetch_controller`, `update_controller`, `assign_controller`, `deassign_controller`, `reboot_controller` |
+| `ks.reader` | `fetch_readers`, `fetch_reader`, `update_reader`, `assign_reader`, `deassign_reader`, `reboot_reader`, `reset_reader_tamper` |
+| `ks.terminal` | `fetch_terminals`, `create_terminal`, `fetch_terminal`, `update_terminal`, `delete_terminal`, `trigger_terminal` |
+| `ks.wireless_lock` | `fetch_wireless_locks` |
+| `ks.event` | `create_event_set`, `fetch_event_set`, `fetch_event_types` |
+| `ks.favorite` | `fetch_favorites`, `create_favorite`, `delete_favorite` |
+| `ks.group_link` | `fetch_group_links`, `create_group_link`, `delete_group_link` |
+| `ks.group_lock` | `fetch_group_locks`, `create_group_lock`, `fetch_group_lock`, `delete_group_lock` |
+| `ks.group_elevator_stop` | `fetch_group_elevator_stops`, `create_group_elevator_stop`, `fetch_group_elevator_stop`, `delete_group_elevator_stop` |
+| `ks.group_terminal` | `fetch_group_terminals`, `create_group_terminal`, `fetch_group_terminal`, `delete_group_terminal` |
+| `ks.group_zone` | `fetch_group_zones`, `create_group_zone`, `fetch_group_zone`, `delete_group_zone` |
+| `ks.guest` | `fetch_guests`, `create_guest`, `fetch_guest`, `delete_guest` |
+| `ks.invite` | `create_invite` |
+| `ks.role` | `fetch_roles`, `fetch_role` |
+| `ks.role_assignment` | `fetch_role_assignments`, `create_role_assignment`, `fetch_role_assignment`, `update_role_assignment`, `delete_role_assignment` |
+| `ks.team` | `fetch_teams`, `create_team`, `fetch_team`, `update_team`, `delete_team` |
+| `ks.team_membership` | `fetch_team_memberships`, `create_team_membership`, `fetch_team_membership`, `delete_team_membership` |
+| `ks.schedule` | `fetch_schedules`, `create_schedule`, `fetch_schedule`, `update_schedule`, `delete_schedule` |
+| `ks.holiday` | `fetch_holiday_regions`, `fetch_holidays` |
+| `ks.presence` | `fetch_presences` |
+| `ks.report` | `fetch_reports`, `create_report`, `fetch_report`, `delete_report`, `fetch_report_download_url` |
+| `ks.scheduled_report` | `fetch_scheduled_reports`, `create_scheduled_report`, `fetch_scheduled_report`, `update_scheduled_report`, `delete_scheduled_report` |
+| `ks.organization` | `fetch_organizations`, `fetch_public_organization`, `fetch_current_organization`, `update_current_organization`, `fetch_organization_settings`, `fetch_organization_dashboard`, `fetch_subscription` |
+| `ks.login` | `fetch_logins`, `delete_login`, `fetch_current_login`, `update_current_login`, `delete_current_login`, `delete_other_logins` |
+| `ks.integration` | `fetch_integrations`, `create_integration`, `fetch_integration`, `update_integration`, `delete_integration` |
+| `ks.csv_import` | `create_csv_user_import`, `fetch_csv_user_import`, `create_csv_card_import`, `fetch_csv_card_import`, `create_signed_upload_url` |
+| `ks.controller_wiring` | `fetch_controller_inputs`, `fetch_controller_input_connections`, `create_controller_input_connection`, `fetch_controller_input_connection`, `update_controller_input_connection`, `delete_controller_input_connection`, `fetch_controller_relays`, `fetch_controller_relay_connections`, `create_controller_relay_connection`, `fetch_controller_relay_connection`, `update_controller_relay_connection`, `delete_controller_relay_connection`, `fetch_controller_wiegands`, `fetch_controller_wiegand_connections`, `create_controller_wiegand_connection`, `fetch_controller_wiegand_connection`, `update_controller_wiegand_connection`, `delete_controller_wiegand_connection` |
+
+`ks.fetch_all` works with all of the lists.
+
+`delete_current_user` deletes your own account. `delete_current_login` ends the login that your API key belongs to.
+
+Left out on purpose: resetting passwords, two-factor setup, making logins from a password, transferring an organization and its certificates, and functions that Kisi has marked as deprecated (`members`, `shares`, and assigning cards without `card_assignment`).
+
+The functions are checked against Kisi's official API description, using a simulated server. They were not tested with a live Kisi account.
+
+## What changed in 2.0
+
+Your existing calls keep working. These details are different:
+
+- Updates and deletes that worked return `True`. Before, they returned `None`, the same as a failure.
+- `update_camera` only changes what you pass. Before, it also switched the camera and its image options on.
+- `fetch_current_user`, `update_current_user` and `delete_current_user` now reach the right address. They always failed before, so check that you really want any `delete_current_user` call in your code.
+- `update_card` still works, but Kisi has deprecated it. Use `ks.card_assignment.update_card_assignment`.
+- `kisi.kisi_old` now gives you the current functions and a warning. Import from `kisi` instead.
+- The library no longer changes your program's logging settings.
+
+All changes are in the [changelog](https://github.com/AnkushRozra/Kisi/blob/main/CHANGELOG.md).
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-```
-
-This `README.md` provides a structured guide to using your library, including installation instructions, usage examples for each API action (groups, calendars, cameras), and licensing information. Adjust the examples as needed to match the specifics of your API client implementation and usage scenarios.
+MIT
